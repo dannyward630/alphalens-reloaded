@@ -45,3 +45,22 @@ def test_constant_factor_day_does_not_poison_information_statistics_or_add_zero_
         assert len(qq.lines[0].get_xdata()) == 4
     finally:
         plt.close("all")
+
+
+@pytest.mark.parametrize("return_df", [True, False])
+def test_information_table_keeps_repeated_horizons_separate(return_df, monkeypatch):
+    ic = pd.DataFrame(
+        [[1.0, np.nan], [0.5, -1.0], [1.0, 0.0], [np.nan, 0.5]],
+        columns=["1D", "1D"],
+    )
+    expected = pd.concat(
+        [plotting.plot_information_table(ic.iloc[:, [i]], return_df=True) for i in range(2)]
+    )
+    printed = []
+    monkeypatch.setattr(utils, "print_table", printed.append)
+    table = plotting.plot_information_table(ic, return_df=return_df)
+    if return_df:
+        pd.testing.assert_frame_equal(table, expected)
+    else:
+        assert table is None
+        pd.testing.assert_frame_equal(printed[0], expected.round(3).T)

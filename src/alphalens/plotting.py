@@ -192,8 +192,8 @@ def _stat_ignoring_missing(ic_data, stat):
     """
     frame = _ic_columns(ic_data)
     values = []
-    for column in frame.columns:
-        clean = frame[column].dropna()
+    for _, column in frame.items():
+        clean = column.dropna()
         if len(clean) == 0:
             values.append(np.nan)
         else:
@@ -205,8 +205,8 @@ def _ttest_ignoring_missing(ic_data):
     frame = _ic_columns(ic_data)
     statistics = []
     pvalues = []
-    for column in frame.columns:
-        clean = frame[column].dropna()
+    for _, column in frame.items():
+        clean = column.dropna()
         if len(clean) < 2:
             statistics.append(np.nan)
             pvalues.append(np.nan)
